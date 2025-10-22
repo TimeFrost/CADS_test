@@ -1,0 +1,30 @@
+version: '3.8'
+services:
+  calculator_service:
+    build:
+      context: ./calc_service
+      dockerfile: Dockerfile
+    ports: ["8001:8000"]
+    environment:
+      PYTHONUNBUFFERED: 1
+  data_service:
+    build:
+      context: ./data_service
+      dockerfile: Dockerfile
+    ports: ["8002:8000"]
+    environment:
+      PYTHONUNBUFFERED: 1
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports: ["8501:8501"]
+    environment:
+      # Використання імен сервісів як хостів для внутрішнього спілкування!
+      CALC_SERVICE_URL: http://calculator_service:8000/calculate-bioprep
+      DATA_SERVICE_URL: http://data_service:8000/field-data
+      PYTHONUNBUFFERED: 1
+    # Залежність: frontend запускається після того, як інші сервіси запущені
+    depends_on:
+      - calculator_service
+      - data_service
